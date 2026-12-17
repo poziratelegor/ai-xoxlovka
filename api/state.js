@@ -5,7 +5,7 @@ const initial=()=>({
  text:['Как ветер превращает зерно в муку? Проследите путь от крыльев до жерновов.','Загляните в варницу и посмотрите, как из рассола получали соль.','Встречайте баржу и проследите за погрузкой мешков с солью.'][i],
  story:['Ветер вращал крылья. Через вал и зубчатую передачу движение передавалось верхнему жернову. Между камнями зерно перемалывалось в муку.','Солевары нагревали рассол в большой плоской ёмкости — чрене. Вода уходила с паром, а кристаллы соли оставались на дне.','По Каме соль отправляли в другие города. У пристани груз переносили на судно, распределяя мешки по палубе.'][i],
  hint:'Наведите камеру на квадратную метку целиком. Оставьте вокруг неё белое поле.',image:id,v:1})),
- drafts:{},history:[],roles:{vera:'operator',lev:'editor',ira:'admin'},config:{free:false,price:200,version:'1'},
+ drafts:{},history:[],roles:{vera:'operator',lev:'editor',ira:'admin'},config:{free:false,price:200,version:'2'},
  sessions:{},users:{},events:[],reviews:[],requests:[],log:[]})
 const profile=(name='Гость')=>({name,id:uid(),done:[],orders:[],consents:[],analytics:false,contact:false,epoch:uid(),pass:false})
 const check=(v,error='Доступ запрещён')=>{if(!v)throw Object.assign(Error(error),{status:403})}
@@ -14,7 +14,7 @@ const str=(s,n=500)=>String(s||'').trim().slice(0,n)
 function run(d,sid,b,key){
  const {action:a,id}=b,t=Date.now(),date=new Date(t).toISOString()
  if(!valid(sid)||!d.sessions[sid]){sid=uid();d.sessions[sid]={who:'guest',staff:null,profiles:{}}}
- const s=d.sessions[sid],role=d.roles[s.staff],admin=role==='admin',staff=!!role
+ const s=d.sessions[sid],role=d.roles[s.staff],admin=role==='admin',staff=!!role&&role!=='disabled'
  function current(){
  if(!s.profiles[s.who]){
  const u=profile(({anna:'Анна',ivan:'Иван'})[s.who]);s.profiles[s.who]=u.id;d.users[u.id]=u
@@ -100,7 +100,7 @@ function run(d,sid,b,key){
  case 'report':check(staff);break
  default:check(false)
  }
- const data={points:d.points,config:d.config,u,who:s.who,requests:mine(),result}
+ const data={configured:!!key,localKey:!process.env.VERCEL&&key==='museum-local',staffRoles:d.roles,points:d.points,config:d.config,u,who:s.who,requests:mine(),result}
  if(['report','staff','save','publish','status','settings','resolve'].includes(a)){
  check(s.staff)
  data.office={role:d.roles[s.staff],name:s.staff,ticket:s.ticket}
@@ -129,7 +129,13 @@ export async function processRequest(req,res,transaction,key){
  check(req.method==='POST'&&req.headers['x-museum']==='1'&&req.body&&JSON.stringify(req.body).length<=64000)
  const cookie=req.headers.cookie?.match(/(?:^|; *)kh=([a-f0-9-]+)/)?.[1]
  const {sid,data}=await transaction(raw=>{
- const db=raw?JSON.parse(raw):initial(),out=run(db,cookie,req.body,key)
+ const db=raw?JSON.parse(raw):initial()
+ if(!db.guide2){
+ db.guide2=true
+ if(raw){db.config.version='2.'+db.config.version
+ }
+ }
+ const out=run(db,cookie,req.body,key)
  return [JSON.stringify(db),out]})
  if(cookie!==sid)res.setHeader('Set-Cookie','kh='+sid+'; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000'+(process.env.VERCEL?'; Secure':''))
  res.end(JSON.stringify(data))

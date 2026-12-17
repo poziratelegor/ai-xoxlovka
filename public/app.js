@@ -17,7 +17,7 @@ async function api(action='get',extra={}){
  if(!r.ok)throw Error(x.error)
  return x
 }
-const ready='kh-07',base=['/index.html','/style.css','/app.js','/scenes.js','/qr.js','/cv.js','/aruco.js','/cover.jpg']
+const ready='kh-12',base=['/guide.js','/inside.jpg','/index.html','/style.css','/app.js','/scenes.js','/qr.js','/cv.js','/aruco.js','/cover.jpg']
 const files=p=>['/'+p.image+'.jpg','/'+p.id+'.svg']
 const access=p=>C.free||U.pass||p.id==='mill'
 const next=p=>P.find(x=>x.pos>p.pos&&!U.done.includes(x.id))||P.find(x=>x.id!==p.id&&!U.done.includes(x.id))
@@ -73,28 +73,31 @@ async function emit(kind,id=path){
 }
 function layout(body,wide=false){
  closeScene();active=false
- app.innerHTML='<header>'+link('','✣  Хохловка','brand')+'<div class="row">'+link('','Маршрут')+link('data',U.name+' · Профиль')+'</div></header>'+
+ app.innerHTML='<header>'+link('','✣  Хохловка','brand')+'<div class="row">'+link('map','Карта')+link('data',U.name+' · Профиль')+'</div></header>'+
  (offline?'<b>Без сети · доступны сохранённые сцены</b>':'')+
- '<div class="'+(wide?'':'narrow')+'">'+body+'</div><footer><b>Демостенд</b>'+link('policy','Политика обработки данных')+link('terms','Условия использования')+link('support','Поддержка')+link('print','Таблички')+link('admin','Сотрудникам')+'</footer>'
+ '<div class="'+(wide?'':'narrow')+'">'+body+'</div><footer><b>Демостенд</b>'+link('documents','Документы и согласия')+link('policy','Политика обработки данных')+link('terms','Условия использования')+link('support','Поддержка')+link('print','Таблички')+link('admin','Сотрудникам')+'</footer>'
  scrollTo(0,0)
 }
 const art=p=>'<img class="art" src="/'+p.image+'.jpg" alt="'+esc(p.n)+'"><small>Иллюстрация из паспорта проекта</small>'
 const profiles=()=>'<h3>Выберите демопрофиль</h3><p>Вымышленные взрослые посетители. Для семьи доступен гостевой режим.</p><div class="row start">'+['anna','ivan','guest'].filter(x=>D.who!==x).map(x=>btn('login:'+x,x==='guest'?'Выйти в гостевой режим':names[x])).join('')+'</div>'
 function home(){
  const n=P.find(x=>!U.done.includes(x.id))
- layout('<section class="hero"><img src="/cover.jpg" alt=""><div class="eyebrow">Пермский край · Музей под открытым небом</div><h1>Ожившие<br>истории</h1><p>Три экспоната в дополненной реальности</p>'+link((n||P[0]).id,(n?U.done.length?'Продолжить':'Начать маршрут':'Пройти ещё раз')+'  →','btn')+'</section><div class="row"><h2>Точки маршрута</h2><div>'+U.done.length+' из 3<div class="progress">'+P.map((p,i)=>'<i class="'+(i<U.done.length?'on':'')+'"></i>').join('')+'</div></div></div><div class="grid">'+P.map(p=>'<a class="card" href="/'+p.id+'"><img src="/'+p.image+'.jpg" alt=""><div class="pad"><b class="eyebrow">0'+p.pos+' · '+(U.done.includes(p.id)?'Пройдено ✓':access(p)?'Доступно':'По пропуску')+'</b><h3>'+esc(p.n)+' ↗</h3><p>'+esc(p.text)+'</p></div></a>').join('')+'</div><small>Иллюстрации из паспорта проекта · Схема маршрута условная</small>'+box('<div class="row"><div><h3>Для прогулки без сети</h3><div id="cached">Проверяем файлы…</div></div>'+btn('download','Скачать маршрут')+'</div>'),true)
+ layout('<section class="hero"><img src="/cover.jpg" alt=""><div class="eyebrow">Пермский край · Музей под открытым небом</div><h1>Ожившие<br>истории</h1><p>Три экспоната в дополненной реальности</p>'+link((n||P[0]).id,(n?U.done.length?'Продолжить':'Начать маршрут':'Пройти ещё раз')+'  →','btn')+'</section><a href="/map" class="maplink"><div><b>Карта Хохловки</b><br>18 мест · 3 истории с AR</div><strong>↗</strong></a><div class="row"><h2>Точки маршрута</h2><div>'+U.done.length+' из 3<div class="progress">'+P.map((p,i)=>'<i class="'+(i<U.done.length?'on':'')+'"></i>').join('')+'</div></div></div><div class="grid">'+P.map(p=>'<a class="card" href="/'+p.id+'"><img src="/'+p.image+'.jpg" alt=""><div class="pad"><b class="eyebrow">0'+p.pos+' · '+(U.done.includes(p.id)?'Пройдено ✓':access(p)?'Доступно':'По пропуску')+'</b><h3>'+esc(p.n)+' ↗</h3><p>'+esc(p.v===1?stories[p.id].intro:p.text)+'</p></div></a>').join('')+'</div><small>Иллюстрации из паспорта проекта · Схема маршрута условная</small>'+box('<div class="row"><div><h3>Для прогулки без сети</h3><div id="cached">Проверяем файлы…</div></div>'+btn('download','Скачать маршрут')+'</div>'),true)
  cacheStatus()
 }
 function detail(p,draft=false){
- layout('<p class="eyebrow">'+(draft?'Черновик · ': '')+'Точка 0'+p.pos+' / 03</p><h1>'+esc(p.n)+'</h1>'+art(p)+'<p>'+esc(p.text)+'</p>'+
+ layout('<p class="eyebrow">'+(draft?'Черновик · ': '')+'Точка 0'+p.pos+' / 03</p><h1>'+esc(p.n)+'</h1>'+art(p)+'<p class="eyebrow">'+stories[p.id].origin+'</p><h2>'+stories[p.id].title+'</h2><p>'+esc(draft||p.v>1?p.text:stories[p.id].intro)+'</p><div class="row start">'+(p.id==='mill'?'<a href="#inside">Заглянуть внутрь ↓</a>':'')+'<a href="#ask">Вопросы и ответы ↓</a>'+link('map','На карте')+'</div>'+
  (draft||access(p)?'<div class="stack">'+(draft?'':btn('ar','Открыть AR','red'))+btn(draft?'test':'preview','Предпросмотр без камеры')+'</div><p>'+esc(p.hint)+'</p>'+link('print?point='+p.id,'Показать метку на другом экране'):box('<h3>Пропуск на две точки · '+C.price+' ₽</h3>Демо. Списаний нет.'+(D.who==='guest'?profiles():'<p>'+btn('buy','Оформить пропуск','red')+'</p>')))+
  '<p>'+esc(p.story)+'</p><small>Стилизованная реконструкция. Детали быта и механизма условны.</small>'+
- (draft?'<p>'+btn('office','Вернуться к редактированию')+'</p>':box('<details><summary>Оставить отзыв</summary><select id="review"><option>Всё получилось</option><option>Не видно метку</option><option>Не работает камера</option><option>Не загрузилась сцена</option><option>Нужна помощь</option></select><p>'+(U.contact?'Контакт · '+D.who+'@example.test':'Без контакта · '+link('data','Мои данные'))+'</p>'+btn('review','Отправить отзыв')+'</details>')))
+ learn(p.id)+(draft?'<p>'+btn('office','Вернуться к редактированию')+'</p>':box('<details><summary>Оставить отзыв</summary><select id="review"><option>Всё получилось</option><option>Не видно метку</option><option>Не работает камера</option><option>Не загрузилась сцена</option><option>Нужна помощь</option></select><p>'+(U.contact?'Контакт · '+D.who+'@example.test':'Без контакта · '+link('data','Мои данные'))+'</p>'+btn('review','Отправить отзыв')+'</details>')))
+ quiz(p.id);if(p.id==='mill')part(0)
+ if(location.hash==='#inside'||location.hash==='#ask')$(location.hash)?.scrollIntoView()
 }
 async function scene(p,ar){
  closeScene();active=true
  const draft=path==='admin'
- app.innerHTML='<div class="viewer"><header><b>'+(ar?'AR · Камера':'Предпросмотр без камеры')+'</b>'+btn('close','Закрыть')+'</header><h3>'+esc(p.n)+'</h3><canvas id="stage" width="600" height="400"></canvas><p id="line" role="status">'+(ar?'Разрешите доступ к камере':'Запускаем сцену…')+'</p><div hidden id="fallback">'+btn('preview','Предпросмотр без камеры')+'</div><div class="row start"><button class="light" id="sound">Включить звук</button>'+btn(ar?'ar':'preview','Повторить')+'</div><p id="next"></p><small>Иллюстрация · условная реконструкция</small><p>'+esc(p.story)+'</p></div>'
+ app.innerHTML='<div class="viewer"><header><b>'+(ar?'AR · Камера':'Предпросмотр без камеры')+'</b>'+btn('close','Закрыть')+'</header><h3>'+esc(p.n)+'</h3><canvas id="stage" width="600" height="400"></canvas><div class="ruler"><div id="bar"></div></div><p id="line" role="status">'+(ar?'Разрешите доступ к камере':'Запускаем сцену…')+'</p><div class="chapters">'+stories[p.id].chapters.map(([n],i)=>'<button class="light" data-chapter="'+i+'">'+n+'</button>').join('')+'</div><div hidden id="fallback">'+btn('preview','Предпросмотр без камеры')+'</div><div class="row start"><button class="light" id="hold">Пауза</button><button class="light" id="sound">Включить звук</button>'+btn(ar?'ar':'preview','Повторить')+'</div><p id="next"></p><small>Иллюстрация · условная реконструкция</small><p>'+esc(p.story)+'</p>'+questions(p.id)+'</div>'
+ quiz(p.id)
  scrollTo(0,0)
  await playScene(p.id,ar,emit,()=>{
  if(draft)return
@@ -110,7 +113,7 @@ function pay(){
  layout('<h2>Тестовый пропуск</h2>'+box('<h3>Солеварня и пристань</h3><p>Один пропуск для текущего профиля. Доступ сохраняется в этом браузере до удаления данных или сброса стенда.</p><b>'+C.price+' ₽ · Демо. Списаний нет</b><p>'+link('pass','Условия тестовой покупки')+'</p>')+'<h3>Подтвердите результат</h3><div class="stack">'+['Успех','Отклонено','Отмена'].map((x,i)=>btn('pay:'+x,x,i?'light':'red')).join('')+'</div>')
 }
 function personal(){
- layout('<h2>Мои данные</h2>'+box('<h3>'+U.name+' · '+U.done.length+' из 3</h3>'+(U.pass?'Пропуск активен':'Без пропуска')+profiles())+box('<h3>Добровольные согласия</h3><p>Версия '+esc(C.version)+' · '+link('policy','Как используются данные')+'</p>'+['analytics','contact'].map((x,i)=>i&&D.who==='guest'?'': '<label><input type="checkbox" data-consent="'+x+'" '+(U[x]?'checked':'')+'> '+(i?'Добавлять '+D.who+'@example.test к отзыву':'Разрешить аналитику посещений и ошибок')+'</label>').join('')+'<details><summary>Журнал согласий</summary>'+U.consents.map(x=>'<p>'+date(x.date)+' · v'+esc(x.version)+' · '+(x.purpose==='analytics'?'Аналитика':'Контакт')+' · '+(x.value?'дано':'отозвано')+'</p>').join('')+'</details>')+box('<h3>Запросы по данным</h3><p>Удаление сбросит прогресс, пропуск, заказы и отзывы после обработки администратором.</p><div class="row start">'+btn('request:Копия','Запросить копию')+btn('request:Удаление','Запросить удаление')+'</div>'+D.requests.map(r=>'<details><summary>'+r.type+' · '+(r.result?'Обработано':'Ожидает')+'</summary><pre>'+esc(r.result)+'</pre></details>').join(''))+box('<h3>История заказов</h3>Демо. Списаний нет.'+(U.orders.map(o=>'<p>'+date(o.date)+' · '+o.price+' ₽ · '+o.outcome+'</p>').join('')||'<p>Заказов нет</p>')))
+ layout('<h2>Мои данные</h2>'+box('<h3>'+U.name+' · '+U.done.length+' из 3</h3>'+(U.pass?'Пропуск активен':'Без пропуска')+profiles())+box('<h3>Добровольные согласия</h3><p>Версия '+esc(C.version)+' · '+link('policy','Как используются данные')+'<br>'+link('analytics','Текст согласия на аналитику')+'<br>'+link('contact','Текст согласия на контакт')+'</p>'+['analytics','contact'].map((x,i)=>i&&D.who==='guest'?'': '<label><input type="checkbox" data-consent="'+x+'" '+(U[x]?'checked':'')+'> '+(i?'Добавлять '+D.who+'@example.test к отзыву':'Разрешить аналитику посещений и ошибок')+'</label>').join('')+'<details><summary>Журнал согласий</summary>'+U.consents.map(x=>'<p>'+date(x.date)+' · v'+esc(x.version)+' · '+(x.purpose==='analytics'?'Аналитика':'Контакт')+' · '+(x.value?'дано':'отозвано')+'</p>').join('')+'</details>')+box('<h3>Запросы по данным</h3><p>Удаление сбросит прогресс, пропуск, заказы и отзывы после обработки администратором.</p><div class="row start">'+btn('request:Копия','Запросить копию')+btn('request:Удаление','Запросить удаление')+'</div>'+D.requests.map(r=>'<details><summary>'+r.type+' · '+(r.result?'Обработано':'Ожидает')+'</summary><pre>'+esc(r.result)+'</pre></details>').join(''))+box('<h3>История заказов</h3>Демо. Списаний нет.'+(U.orders.map(o=>'<p>'+date(o.date)+' · '+o.price+' ₽ · '+o.outcome+'</p>').join('')||'<p>Заказов нет</p>')))
 }
 function qr(url){
  const q=new QRCode(0,0);q.addData(url);q.make()
@@ -121,19 +124,17 @@ function qr(url){
 function printPage(){
  layout('<div class="noPrint">'+btn('print','Печать / PDF','red')+' '+link('print','Все точки')+(location.hostname==='localhost'?'<p>Для телефона печатайте с домена Vercel. Сейчас QR ведёт на localhost.</p>':'')+'</div>'+P.filter(p=>!params.has('point')||params.get('point')===p.id).map(p=>{
  const url=location.origin+'/'+p.id+'?qr=1'
- return '<section class="plate"><b>ХОХЛОВКА · 0'+p.pos+'</b><h1>'+esc(p.n)+'</h1><p>'+esc(p.text)+'</p>1. Сканируйте QR телефоном и выберите «Открыть AR».<br>'+qr(url)+'<br><small>'+esc(url)+'</small><p>2. '+esc(p.hint)+'</p><a href="/'+p.id+'.svg"><img src="/'+p.id+'.svg" alt="AR-метка"></a><p>AR-метка · '+esc(p.n)+'</p></section>'
+ return '<section class="plate"><b>ХОХЛОВКА · 0'+p.pos+'</b><h1>'+esc(p.n)+'</h1><p>'+esc(p.v===1?stories[p.id].intro:p.text)+'</p>1. Сканируйте QR телефоном и выберите «Открыть AR».<br>'+qr(url)+'<br><small>'+esc(url)+'</small><p>2. '+esc(p.hint)+'</p><a href="/'+p.id+'.svg"><img src="/'+p.id+'.svg" alt="AR-метка"></a><p>AR-метка · '+esc(p.n)+'</p></section>'
  }).join(''),true)
 }
-const docs={policy:['Политика обработки данных','Демооператор «Музей Пример», info@example.test. Технические данные — cookie сеанса, выбор профиля, прогресс, согласия, запросы, отзывы, пробные заказы и доступ. Они нужны для работы стенда. Камера включается с разрешения браузера, видео остаётся на устройстве. Отдельно по согласию сохраняются переходы по QR, режимы, ошибки, точка и время. После отзыва новые события не собираются. Отдельное согласие добавляет к отзыву адрес вымышленного взрослого. Детских профилей нет. Условный срок — до сброса демобазы или обработки запроса на удаление. Cookie действует 30 дней. Кэш можно удалить в настройках браузера.'],
- terms:['Условия использования','Учебный стенд. Стойте на месте и смотрите под ноги перед переходом. Не вводите личные данные. Иллюстрации и движение механизмов условны. Все реквизиты вымышлены.'],
- support:['Поддержка','Демоконтакт help@example.test. Письма не отправляются. Откройте HTTPS-ссылку в браузере, разрешите камеру и поместите метку целиком в кадр без бликов. При затруднениях выберите предпросмотр. Отзыв можно оставить на странице точки.'],
- pass:['Условия тестовой покупки','Демо. Списаний нет. Пропуск открывает две сцены в текущем взрослом демопрофиле. Отмена и отказ сохраняются в истории без выдачи доступа. Банковских данных, чеков и писем нет.']}
 const select=(id,dict,value)=>'<select aria-label="'+esc(id)+'" id="'+id+'">'+Object.entries(dict).map(([k,v])=>'<option value="'+esc(k)+'" '+(k==value?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'
 const field=(id,title,v,long=false)=>'<label>'+title+(long?'<textarea id="'+id+'" maxlength="700">'+esc(v)+'</textarea>':'<input id="'+id+'" value="'+esc(v)+'">')+'</label>'
 const fields=keys=>Object.fromEntries(keys.split(' ').map(k=>[k,$('#'+k).value]))
 const titles=()=>Object.fromEntries(P.map(p=>[p.id,p.n]))
 function staffLogin(){
- layout('<h2>Вход для сотрудников</h2>'+box('<form id="staff"><label>Демопрофиль'+select('staffId',{vera:'Вера · Оператор по умолчанию',lev:'Лев · Редактор по умолчанию',ira:'Ирина · Администратор'},'vera')+'</label><label>Ключ стенда<input id="secret" type="password" autocomplete="current-password" required></label><button>Войти</button></form>'))
+ const local=D.localKey
+ layout('<h2>Вход для сотрудников</h2>'+box('<h3>Какой ключ вводить?</h3>'+(local?'Локальная версия. Для всех трёх профилей ключ <b>museum-local</b>. Он уже подставлен.':D.configured?'У всех профилей общий ключ. Получите его у владельца проекта.':'Ключ пока не настроен. Владелец проекта должен задать STAFF_KEY и заново развернуть сайт.')+'<details><summary>Настройка для владельца Vercel</summary>Project → Settings → Environment Variables → STAFF_KEY. Придумайте длинное случайное значение, сохраните для нужной среды и выполните Redeploy. Вводите сюда само значение. Токен базы сюда вводить нельзя.</details>')+box('<form id="staff"><label>Демопрофиль'+select('staffId',Object.fromEntries(Object.entries(D.staffRoles).filter(([k,v])=>v!=='disabled').map(([k,v])=>[k,names[k]+' · '+roles[v]])),'ira')+'</label><label>Ключ стенда<input id="secret" type="password" autocomplete="current-password" required></label><button>Войти</button></form>'))
+ if(local)$('#secret').value='museum-local'
  $('#staff').onsubmit=async e=>{e.preventDefault();try{const x=await api('staff',{id:$('#staffId').value,key:$('#secret').value});sessionStorage.ticket=x.office.ticket;await office()}catch(e){toast(e.message)}}
 }
 async function office(){
@@ -165,6 +166,7 @@ const draftPoint=()=>D.office.drafts[editing]||P.find(p=>p.id===editing)
 async function handle(k,id,el){
  const staff=(action,args={})=>api(action,{id,ticket:sessionStorage.ticket,...args})
  switch(k){
+ case 'zoom':el.textContent=$('.land').classList.toggle('large')?'Уменьшить −':'Увеличить +';return
  case 'download':return download()
  case 'print':return print()
  case 'login':
@@ -230,7 +232,9 @@ async function boot(){
  if(point){detail(point);if(params.get('qr')==='1'&&!qrSent){qrSent=true;emit('qr')};return}
  if(path==='data')return personal()
  if(path==='print')return printPage()
- if(Object.hasOwn(docs,path))return layout('<h2>'+docs[path][0]+'</h2>Демо · версия '+esc(C.version)+'<p>'+docs[path][1]+'</p>'+link('data','Мои данные'))
+ if(path==='map')return mapPage()
+ if(path==='documents')return layout('<h2>Документы и согласия</h2>'+box(docLinks())+'<p>Образцы для демонстрации. Управляйте выбором в разделе «Мои данные».</p>')
+ if(Object.hasOwn(paperwork,path))return documentPage(path)
  home()
 }
 window.addEventListener('online',()=>{if(!active)boot();else {offline=false;sync()}})
