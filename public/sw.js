@@ -1,4 +1,4 @@
-const version='kh-07'
+const version='kh-12'
 self.oninstall=()=>self.skipWaiting()
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 self.onfetch=e=>{
