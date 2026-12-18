@@ -51,12 +51,12 @@ function run(d,sid,b,key){
  if(!ids.includes(e.point)||!valid(e.id)||!valid(e.visit)||e.user!==u.id)continue
  if(e.kind==='progress'){if(allowed(e.point)&&!u.done.includes(e.point))u.done.push(e.point);continue}
  if(!u.analytics||e.epoch!==u.epoch||d.events.some(x=>x.id===e.id))continue
- if(!['qr','camera','marker','finish','preview','previewEnd','error','lost','download'].includes(e.kind))continue
- if(!allowed(e.point)&&!['qr','download'].includes(e.kind))continue
+ if(!['card','correct','wrong','qr','camera','marker','finish','preview','previewEnd','error','lost','download'].includes(e.kind))continue
+ if(!allowed(e.point)&&!['card','correct','wrong','qr','download'].includes(e.kind))continue
  d.events.push({user:u.id,point:e.point,kind:e.kind,id:e.id,visit:e.visit,time:Math.min(Number(e.time)||t,t),free:d.config.free})
  }break
  case 'pay':{
- check(s.who!=='guest'&&valid(b.order)&&p&&id!=='mill')
+ check(valid(b.order)&&p&&id!=='mill')
  result=u.orders.find(x=>x.order===b.order)
  if(result)break
  check(!allowed(id)&&b.price===d.config.price&&['Успех','Отмена','Отклонено'].includes(b.outcome),'Условия изменились. Обновите страницу')
@@ -89,6 +89,15 @@ function run(d,sid,b,key){
  let x={...p}
  for(const k of ['text','story','hint','n']){x[k]=str(b[k],k==='n'?50:700);check(x[k],'Заполните все поля')}
  check(ids.includes(b.image)&&[1,2,3].includes(+b.pos));x.image=b.image;x.pos=+b.pos
+ if(b.content){
+ const c=b.content,clean=v=>{check(typeof v==='string'&&v.trim()&&v.length<=700&&!/[<>]/.test(v),'Заполните поля без угловых скобок, до 700 знаков');return v.trim()}
+ const pairs=(arr,n)=>{check(Array.isArray(arr)&&arr.length===n);return arr.map(row=>{check(Array.isArray(row)&&row.length===2);return row.map(clean)})}
+ check(Array.isArray(c.quiz)&&c.quiz.length===2)
+ x.content={title:clean(c.title),fact:clean(c.fact),unit:clean(c.unit),history:pairs(c.history,3),qa:pairs(c.qa,5),quiz:c.quiz.map(row=>{
+ check(Array.isArray(row)&&Array.isArray(row[1])&&row[1].length===3&&[0,1,2].includes(row[2]))
+ return [clean(row[0]),row[1].map(clean),row[2],clean(row[3])]
+ })}
+ }
  if(a==='save')d.drafts[id]=x
  else{d.history.push({date,points:structuredClone(d.points)});d.points.find(y=>y.pos===x.pos).pos=p.pos;Object.assign(p,x,{v:p.v+1});delete d.drafts[id]}
  audit((a==='save'?'Черновик · ':'Публикация · ')+id);break}
@@ -114,7 +123,7 @@ function run(d,sid,b,key){
  visits=new Set(events.filter(e=>e.kind===k&&(k==='qr'||visits.has(e.visit))).map(e=>e.visit));steps.push(visits.size)
  }
  const users=Object.values(d.users)
- Object.assign(data.office,{steps,preview:count('preview'),end:count('previewEnd'),ar:count('finish'),lost:count('lost'),errors:count('error'),
+ Object.assign(data.office,{steps,cards:count("card"),answers:count("correct")+count("wrong"),correct:count("correct"),preview:count('preview'),end:count('previewEnd'),ar:count('finish'),lost:count('lost'),errors:count('error'),
  purchases:users.flatMap(x=>x.orders).filter(o=>o.outcome==='Успех'&&filter(o.point)&&Date.parse(o.date)>=since).length,
  routes:users.filter(x=>x.done.length===3).length,reviews:d.reviews.map(({user,...rest})=>rest),
  health:ids.map(point=>({point,last:events.filter(x=>x.point===point).at(-1)})).map(({point,last})=>({point,time:last?.time,kind:last?.kind}))})

@@ -23,6 +23,11 @@ async function login(id){ticket=(await send('staff',{id,key:'test'})).office.tic
 test('Полный сценарий на временной SQLite',async t=>{
  await start()
  try{
+ await t.test('Покупка без выбора демопрофиля',async()=>{
+ const x=await send('get');assert.equal(x.who,'guest')
+ const y=await send('pay',{order:uid(),id:'pier',outcome:'Успех',price:200})
+ assert.equal(y.u.pass,true);assert.equal(y.who,'guest');cookie=''
+ })
  await t.test('Прямые страницы, гостевой прогресс и запрет на доступ',async()=>{
  for(const route of ['/','/mill?qr=1','/salt','/pier','/admin','/print','/cv.js','/mill.svg','/sw.js'])assert.equal((await fetch(url+route)).status,200)
  const {u}=await send('get')
@@ -54,9 +59,11 @@ test('Полный сценарий на временной SQLite',async t=>{
  })
  await t.test('Черновик, публикация, права и бесплатный доступ',async()=>{
  await login('lev');let x=(await send('get')).points[0]
- const data={...x,n:'Новое имя',pos:3}
+ const content={title:'От зерна до муки',fact:'1966',unit:'Год',qa:Array(5).fill(['Вопрос','Ответ']),history:Array(3).fill(['Год','Текст']),quiz:Array(2).fill(['Вопрос',['а','б','в'],0,'Почему'])}
+ const data={...x,n:'Новое имя',pos:3,content}
+ await send('save',{...data,content:{...content,title:'<html>'}},403)
  await send('save',data);assert.equal((await send('get')).points[0].n,x.n)
- await send('publish',data);assert.equal((await send('get')).points[0].n,data.n)
+ await send('publish',data);assert.equal((await send('get')).points[0].n,data.n);assert.deepEqual((await send('get')).points[0].content,content)
  await login('ira')
  await send('settings',{free:true,version:'2',price:300,vera:'disabled',lev:'editor'})
  assert.equal((await send('get')).config.free,true)

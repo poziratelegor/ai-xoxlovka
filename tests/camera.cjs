@@ -16,7 +16,7 @@ for(const id of ['mill','salt','pier']){
  g.fillStyle='white';g.fillRect(0,0,540,400)
  if(i!==15)g.drawImage(im,10+i,100)
  tick(i*100)
- if(i===15)assert(label.textContent.includes('Наведите'))
+ if(i===15)assert(label.textContent.includes('Верните метку'))
  }
  run('closeScene()');assert(stopped)
  assert.deepEqual(events,['camera','marker','lost','finish','done'])

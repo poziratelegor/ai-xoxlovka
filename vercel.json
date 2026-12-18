@@ -56,6 +56,22 @@
     {
       "source": "/documents",
       "destination": "/index.html"
+    },
+    {
+      "source": "/place",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/journal",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/routes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/scanner",
+      "destination": "/index.html"
     }
   ],
   "headers": [
