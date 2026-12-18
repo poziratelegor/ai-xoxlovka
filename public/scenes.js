@@ -218,9 +218,14 @@ async function playScene(id,ar,emit,finish){
  if(old&&!marker)emit('lost')
  if(marker&&!found){found=true;emit('marker')}
  }
- if(!marker){label.textContent='Наведите камеру на метку этой точки целиком';raf=requestAnimationFrame(frame);return}
+ const border=document.querySelector('#frame')
+ if(border)border.hidden=!!marker
+ if(!marker){label.textContent=found?'Пауза. Верните метку в рамку, чтобы продолжить.':'Наведите камеру на метку этой точки целиком';raf=requestAnimationFrame(frame);return}
  }
- if(!paused)elapsed=Math.min(24,elapsed+dt)
+ const lever=document.querySelector('#lever')
+ const power=lever?Number(lever.value)/100:1
+ const rate=id==='mill'?Math.cos((1-power)*Math.PI/2):power
+ if(!paused)elapsed=Math.min(24,elapsed+dt*(rate<.001?0:rate))
  const chapter=Math.min(2,Math.floor(elapsed/8))
  if(bar)bar.style.width=(elapsed/24*100)+'%'
  if(chapter!==shown){shown=chapter;chapters.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chapter)))}
@@ -237,7 +242,7 @@ async function playScene(id,ar,emit,finish){
  beat=Math.floor(elapsed*2);const o=audio.createOscillator(),g=audio.createGain()
  o.type=id==='salt'?'triangle':'sine';o.frequency.value=({mill:[196,294,392,330,247,294],salt:[130,196,247,196,330,247],pier:[147,220,294,370,330,220]})[id][beat%6];g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.36);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.4)
  }
- const text=(elapsed>=24?'Готово · ':'')+stories[id].chapters[chapter][1];if(label.textContent!==text)label.textContent=text
+ const text=rate<.001?'Движение остановилось. Сдвиньте ползунок вправо.':(elapsed>=24?'Готово · ':'')+stories[id].chapters[chapter][1];if(label.textContent!==text)label.textContent=text
  if(elapsed>=24&&!ended){ended=true;if(!completed){completed=true;emit(ar?'finish':'previewEnd');finish()}}
  if(!ended||ar)raf=requestAnimationFrame(frame)
  }
@@ -254,6 +259,6 @@ async function playScene(id,ar,emit,finish){
  if(dead)return
  stop();emit('error')
  label.textContent=({NotAllowedError:'Доступ запрещён. Разрешите камеру в настройках сайта.',NotFoundError:'Камера не найдена.',NotReadableError:'Камера занята.'})[e.name]||e.message
- canvas.hidden=true;canvas.style.display='none';document.querySelector('#fallback').hidden=false
+ if(document.querySelector('#frame'))document.querySelector('#frame').hidden=true;canvas.hidden=true;canvas.style.display='none';document.querySelector('#fallback').hidden=false
  }
 }
